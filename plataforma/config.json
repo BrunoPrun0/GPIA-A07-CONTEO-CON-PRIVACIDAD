@@ -1,0 +1,11 @@
+{
+  "modelo": "models/custom_v1/weights/best.pt",
+  "linea": "Bext",
+  "imgsz": 960,
+  "conf": 0.25,
+  "activacion": 0.4,
+  "min_frames": 5,
+  "extensiones_permitidas": [".mp4", ".mkv", ".avi", ".mov"],
+  "tamano_max_mb": 4096,
+  "puerto": 8000
+}

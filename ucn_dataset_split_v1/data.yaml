@@ -1,0 +1,8 @@
+# Copia de referencia. apply_split.py crea data.yaml dentro del dataset de salida.
+path: .
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: person

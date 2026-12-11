@@ -1,0 +1,12 @@
+source_id,capture_reason,split,images
+video_11am,manual_key,train,43
+video_11am,periodic,purge,9
+video_11am,periodic,train,115
+video_11am,periodic,val,56
+video_12pm,manual_key,train,67
+video_12pm,periodic,purge,12
+video_12pm,periodic,test,95
+video_12pm,periodic,train,56
+video_12pm,periodic,val,17
+video_4min,manual_key,train,23
+video_4min,periodic_review,train,13

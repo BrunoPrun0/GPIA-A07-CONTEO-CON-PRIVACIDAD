@@ -1,0 +1,63 @@
+# Plataforma de conteo · Portería UCN
+
+Aplicación local que recibe un video, cuenta las personas que cruzan la línea de conteo
+(entradas y salidas) y muestra el resumen en un dashboard. Cubre SCRUM-56 (carga de video)
+y SCRUM-37 (servicio de métricas).
+
+## Instalar
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r plataforma/requirements.txt
+```
+
+Se necesitan los pesos entrenados en `models/custom_v1/weights/best.pt`, que van incluidos en el repositorio.
+
+## Usar
+
+```bash
+python plataforma/servidor.py
+```
+
+Luego abre http://localhost:8000. En Windows basta con `iniciar_plataforma.bat`.
+
+1. Arrastra un video (MP4, MKV, AVI o MOV) y presiona **Procesar video**.
+2. El avance se ve en pantalla. En CPU procesa unos 8 fotogramas por segundo, así que un video de 5 minutos a 25 fps tarda unos 15 minutos.
+3. Al terminar se actualizan entradas, salidas, aforo neto, ritmo por hora y cruces por minuto.
+
+Si el nombre del archivo trae la fecha y hora de la cámara (`ESC01_20261130-1200…`), el gráfico usa la hora real.
+
+## Configuración
+
+`plataforma/config.json` define el modelo, la línea de conteo, los umbrales, los formatos admitidos, el tamaño máximo y el puerto. La geometría de las líneas está en `conteo/contar_lineas.py` (`LINEAS`). La línea vigente es `Bext`, calibrada en validación.
+
+## Errores
+
+| Caso | Qué pasa |
+|---|---|
+| Formato no admitido | Se rechaza y el conteo acumulado no cambia |
+| Archivo dañado o que no es video | Se rechaza y el conteo acumulado no cambia |
+| Falla a mitad del proceso | Se informa el error y el conteo acumulado no cambia |
+| Otro video mientras se procesa uno | Se rechaza; hay que esperar a que termine |
+
+## Privacidad
+
+El video cargado se guarda en `plataforma/tmp/` solo mientras se procesa y se borra al terminar, aunque falle. Los fotogramas se leen en memoria y no se escriben a disco. En `plataforma/datos/conteos.json` se guardan solo conteos por minuto, sin imágenes ni identificadores de personas. El servidor escucha solo en `127.0.0.1`.
+
+## API
+
+| Método | Ruta | Devuelve |
+|---|---|---|
+| POST | `/api/videos` (campo `video`) | 202 si se aceptó; 400, 409 o 413 con el motivo |
+| GET | `/api/estado` | estado, progreso y tiempo restante |
+| GET | `/api/metricas` | totales acumulados y cruces por minuto de cada video |
+| DELETE | `/api/videos/<id>` | quita los conteos de un video |
+
+## Pruebas
+
+```bash
+python -m pytest plataforma/tests -q
+```
+
+Son 12 pruebas rápidas (el modelo se reemplaza por un doble de prueba). La prueba de regresión con el modelo real corre solo si se define `UCN_VIDEO_12PM` con la ruta del video de las 12:00. Tarda unos 3 minutos y comprueba que val 12:00–13:00 dé 1 entrada y 6 salidas, igual que el conteo manual.

@@ -1,0 +1,8 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+ultralytics>=8.4
+supervision>=0.31
+trackers
+opencv-python
+flask>=3.1
+pytest>=8

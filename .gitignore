@@ -1,0 +1,34 @@
+# Entornos y cachés
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.github/modernize/
+
+# Datos con personas: NUNCA al repositorio (privacidad, Ley 21.719)
+data/
+runs/
+*.mp4
+*.mkv
+*.avi
+*.mov
+*.jpg
+*.jpeg
+*.png
+!models/custom_v1/*.png
+pagina/media/
+
+# Paquetes y respaldos grandes
+*.zip
+*.tgz
+
+# Pesos base descargables (los pesos entrenados sí se versionan)
+/yolo11s.pt
+/yolo11x.pt
+
+# Datos de operación de la plataforma (se generan al usar)
+plataforma/datos/
+plataforma/tmp/
+
+# respaldo local de los pesos con metadatos del servidor
+models/custom_v1/weights/best_con_rutas_servidor.pt

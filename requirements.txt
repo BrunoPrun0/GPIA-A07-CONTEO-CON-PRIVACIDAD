@@ -1,0 +1,6 @@
+# Dataset curation and annotation
+opencv-python>=4.8,<5
+numpy>=1.24
+
+# Required only for training in the next project stage:
+ultralytics>=8.3

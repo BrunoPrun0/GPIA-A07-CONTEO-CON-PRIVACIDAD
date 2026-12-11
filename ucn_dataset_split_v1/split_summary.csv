@@ -1,0 +1,5 @@
+source_id,train,val,test,purge
+video_11am,158,56,0,9
+video_12pm,123,17,95,12
+video_4min,36,0,0,0
+TOTAL,317,73,95,21

@@ -1,0 +1,269 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma de conteo · Portería UCN</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f6f4; --surface-1: #ffffff; --border: #e2e2de;
+    --text-primary: #191919; --text-secondary: #666666; --grid: #ececea;
+    --series-1: #257de0; --series-2: #f47230; --accent: #257de0;
+    --critical: #c62828; --good: #0a7d24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #111111; --surface-1: #191919; --border: #2e2e2e;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #262626;
+      --series-1: #338ced; --series-2: #e76624; --accent: #338ced;
+      --critical: #ef5350; --good: #3fbf5a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 28px 24px 64px; }
+  header { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.75rem; margin: 0; }
+  header a { color: var(--accent); font-size: 0.9rem; }
+  .sub { color: var(--text-secondary); margin: 4px 0 0; font-size: 0.9rem; }
+  h2 { font-size: 1.1rem; margin: 36px 0 10px; }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .muted { color: var(--text-secondary); }
+  .small { font-size: 0.85rem; }
+
+  #carga { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; margin-top: 20px; }
+  @media (max-width: 700px) { #carga { grid-template-columns: 1fr; } }
+  #zona { border: 2px dashed var(--border); border-radius: 10px; padding: 18px; text-align: center; cursor: pointer; }
+  #zona.encima { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  #zona b { display: block; }
+  button { font: inherit; border: 0; border-radius: 8px; padding: 10px 18px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.secundario { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); padding: 4px 10px; font-weight: 500; font-size: .8rem; }
+  .barra { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+  .barra i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+  #mensaje { margin-top: 10px; font-size: 0.9rem; min-height: 1.4em; }
+  #mensaje.error { color: var(--critical); }
+  #mensaje.ok { color: var(--good); }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .tile .label { font-size: 0.85rem; color: var(--text-secondary); }
+  .tile .value { font-size: 2rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.25; }
+  .tile .nota { font-size: 0.78rem; color: var(--text-secondary); }
+
+  .fila { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+  select { font: inherit; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+  .legend { display: flex; gap: 16px; font-size: 0.82rem; color: var(--text-secondary); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; }
+  .tip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+         border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+         display: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+  th { color: var(--text-secondary); font-weight: 500; font-size: 0.8rem; }
+  td.num, th.num { text-align: right; }
+  .vacio { padding: 24px; text-align: center; color: var(--text-secondary); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Conteo de personas · Portería UCN</h1>
+      <p class="sub">Carga un video de la cámara; el sistema cuenta entradas y salidas y actualiza el resumen. Solo se guardan conteos, nunca imágenes.</p>
+    </div>
+    <a href="/presentacion/">Ver presentación del modelo →</a>
+  </header>
+
+  <div class="card" id="carga">
+    <div>
+      <div id="zona" tabindex="0" role="button" aria-label="Elegir video">
+        <b id="zona-texto">Arrastra un video aquí o haz clic para elegirlo</b>
+        <span class="small muted">MP4, MKV, AVI o MOV · se procesa en este computador</span>
+      </div>
+      <input type="file" id="archivo" accept=".mp4,.mkv,.avi,.mov,video/*" hidden>
+      <div class="barra" id="barra" hidden><i></i></div>
+      <div id="mensaje" role="status"></div>
+    </div>
+    <button id="procesar" disabled>Procesar video</button>
+  </div>
+
+  <h2>Resumen acumulado</h2>
+  <div class="tiles">
+    <div class="card tile"><div class="label">Entradas</div><div class="value" id="t-in">–</div><div class="nota">cruces hacia el campus</div></div>
+    <div class="card tile"><div class="label">Salidas</div><div class="value" id="t-out">–</div><div class="nota">cruces hacia el portón</div></div>
+    <div class="card tile"><div class="label">Aforo neto</div><div class="value" id="t-neto">–</div><div class="nota">entradas − salidas</div></div>
+    <div class="card tile"><div class="label">Ritmo de entrada</div><div class="value" id="t-rin">–</div><div class="nota">personas por hora</div></div>
+    <div class="card tile"><div class="label">Ritmo de salida</div><div class="value" id="t-rout">–</div><div class="nota">personas por hora</div></div>
+    <div class="card tile"><div class="label">Videos procesados</div><div class="value" id="t-videos">–</div><div class="nota" id="t-horas"></div></div>
+  </div>
+  <p class="small muted">El aforo neto es el balance de cruces desde el inicio de cada video: no incluye a quienes ya estaban dentro, ni a quienes salen de cuadro sin cruzar la línea.</p>
+
+  <h2>Cruces por minuto</h2>
+  <div class="card">
+    <div class="fila">
+      <select id="sel-video" aria-label="Video"></select>
+      <div class="legend"><span><i style="background:var(--series-1)"></i>Entradas</span><span><i style="background:var(--series-2)"></i>Salidas</span></div>
+    </div>
+    <div class="chart-wrap" id="grafico"><div class="tip" id="tip"></div></div>
+  </div>
+
+  <h2>Videos procesados</h2>
+  <div class="card" style="padding:6px 12px">
+    <table>
+      <thead><tr><th>Video</th><th>Inicio</th><th class="num">Duración</th><th class="num">Entradas</th><th class="num">Salidas</th><th class="num">Neto</th><th>Procesado</th><th></th></tr></thead>
+      <tbody id="tabla"></tbody>
+    </table>
+  </div>
+  <p class="small muted" id="pie"></p>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let archivo = null, datos = null, sondeo = null;
+
+// ---------- carga ----------
+const zona = $("zona"), input = $("archivo");
+zona.onclick = () => input.click();
+zona.onkeydown = e => { if (e.key === "Enter" || e.key === " ") input.click(); };
+input.onchange = () => elegir(input.files[0]);
+["dragenter", "dragover"].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.add("encima"); }));
+["dragleave", "drop"].forEach(t => zona.addEventListener(t, e => { e.preventDefault(); zona.classList.remove("encima"); }));
+zona.addEventListener("drop", e => elegir(e.dataTransfer.files[0]));
+
+function elegir(f) {
+  if (!f) return;
+  archivo = f;
+  $("zona-texto").textContent = `${f.name} · ${(f.size / 1e6).toFixed(0)} MB`;
+  $("procesar").disabled = false;
+  mensaje("");
+}
+function mensaje(txt, tipo = "") { const m = $("mensaje"); m.textContent = txt; m.className = tipo; }
+function barra(p) { $("barra").hidden = p === null; if (p !== null) $("barra").firstElementChild.style.width = (p * 100).toFixed(1) + "%"; }
+
+$("procesar").onclick = () => {
+  if (!archivo) return;
+  const fd = new FormData(); fd.append("video", archivo);
+  const xhr = new XMLHttpRequest();
+  xhr.open("POST", "/api/videos");
+  xhr.upload.onprogress = e => { if (e.lengthComputable) { barra(e.loaded / e.total); mensaje(`Subiendo… ${Math.round(e.loaded / e.total * 100)} %`); } };
+  xhr.onload = () => {
+    let r = {}; try { r = JSON.parse(xhr.responseText); } catch {}
+    if (xhr.status === 202) { mensaje("Procesando…"); barra(0); esperar(); }
+    else { barra(null); mensaje(r.error || "No se pudo cargar el video.", "error"); $("procesar").disabled = false; }
+  };
+  xhr.onerror = () => { barra(null); mensaje("No hay conexión con el servidor.", "error"); $("procesar").disabled = false; };
+  $("procesar").disabled = true;
+  xhr.send(fd);
+};
+
+function esperar() {
+  clearInterval(sondeo);
+  sondeo = setInterval(async () => {
+    const e = await (await fetch("/api/estado")).json();
+    if (e.estado === "procesando") {
+      barra(e.progreso);
+      const resto = e.restante_s != null ? ` · faltan ~${Math.ceil(e.restante_s / 60)} min` : "";
+      mensaje(`Procesando ${e.nombre}: ${Math.round(e.progreso * 100)} %${resto}`);
+    } else {
+      clearInterval(sondeo); barra(null);
+      mensaje(e.mensaje, e.estado === "error" ? "error" : "ok");
+      archivo = null; input.value = ""; $("zona-texto").textContent = "Arrastra un video aquí o haz clic para elegirlo";
+      cargarMetricas();
+    }
+  }, 1500);
+}
+
+// ---------- métricas ----------
+const fmtDur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const etiquetaMin = (v, m) => {
+  if (!v.reloj_inicio) return `min ${m}`;
+  const [h, mi] = v.reloj_inicio.split(":").map(Number), t = h * 60 + mi + m;
+  return `${String(Math.floor(t / 60) % 24).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+};
+
+async function cargarMetricas() {
+  datos = await (await fetch("/api/metricas")).json();
+  const t = datos.total;
+  $("t-in").textContent = t.IN; $("t-out").textContent = t.OUT;
+  $("t-neto").textContent = (t.aforo_neto > 0 ? "+" : "") + t.aforo_neto;
+  $("t-rin").textContent = t.ritmo_IN_h ?? "–"; $("t-rout").textContent = t.ritmo_OUT_h ?? "–";
+  $("t-videos").textContent = t.videos; $("t-horas").textContent = t.videos ? `${(t.horas * 60).toFixed(1)} min de video` : "ninguno aún";
+  $("pie").textContent = `Modelo: ${datos.modelo} · Línea de conteo: ${datos.linea}`;
+
+  const tb = $("tabla"); tb.innerHTML = "";
+  if (!datos.videos.length) tb.innerHTML = `<tr><td colspan="8" class="vacio">Todavía no se ha procesado ningún video.</td></tr>`;
+  datos.videos.slice().reverse().forEach(v => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${esc(v.nombre)}</td><td>${v.reloj_inicio ?? "–"}</td><td class="num">${fmtDur(v.duracion_s)}</td>
+      <td class="num">${v.IN}</td><td class="num">${v.OUT}</td><td class="num">${v.IN - v.OUT}</td>
+      <td>${v.procesado.replace("T", " ")}</td><td><button class="secundario">Quitar</button></td>`;
+    tr.querySelector("button").onclick = async () => {
+      if (!confirm(`¿Quitar los conteos de ${v.nombre}?`)) return;
+      await fetch(`/api/videos/${v.id}`, { method: "DELETE" }); cargarMetricas();
+    };
+    tb.appendChild(tr);
+  });
+
+  const sel = $("sel-video"), previo = sel.value; sel.innerHTML = "";
+  datos.videos.slice().reverse().forEach(v => sel.add(new Option(`${v.nombre}${v.reloj_inicio ? " · " + v.reloj_inicio : ""}`, v.id)));
+  if (previo && datos.videos.some(v => v.id === previo)) sel.value = previo;
+  grafico();
+}
+$("sel-video").onchange = grafico;
+
+function grafico() {
+  const wrap = $("grafico"), tip = $("tip");
+  wrap.querySelector("svg")?.remove();
+  const v = datos?.videos.find(x => x.id === $("sel-video").value);
+  if (!v) { wrap.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 900 60"><text x="450" y="35" text-anchor="middle" font-size="14" fill="var(--text-secondary)">Carga un video para ver sus cruces por minuto.</text></svg>`); return; }
+  const B = v.minutos, W = 900, H = 260, m = { l: 34, r: 8, t: 12, b: 30 };
+  const max = Math.max(1, ...B.map(b => Math.max(b.IN, b.OUT)));
+  const cero = m.t + (H - m.t - m.b) / 2, alto = (H - m.t - m.b) / 2;
+  const paso = (W - m.l - m.r) / B.length, ancho = Math.max(2, Math.min(28, paso - 2));
+  const y = val => alto * val / max;
+  let s = `<line x1="${m.l}" x2="${W - m.r}" y1="${cero}" y2="${cero}" stroke="var(--text-secondary)" stroke-width="1"/>`;
+  const marcas = max <= 4 ? [...Array(max + 1).keys()] : [0, Math.round(max / 2), max];
+  marcas.filter(k => k > 0).forEach(k => {
+    [cero - y(k), cero + y(k)].forEach(yy => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" stroke="var(--grid)"/>`);
+    s += `<text x="${m.l - 6}" y="${cero - y(k) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${k}</text>`;
+    s += `<text x="${m.l - 6}" y="${cero + y(k) + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">${k}</text>`;
+  });
+  s += `<text x="${m.l - 6}" y="${cero + 4}" text-anchor="end" font-size="11" fill="var(--text-secondary)">0</text>`;
+  const cadaN = Math.ceil(B.length / 12);
+  B.forEach((b, i) => {
+    const cx = m.l + paso * i + paso / 2, x = cx - ancho / 2;
+    if (b.IN) s += `<rect x="${x}" y="${cero - y(b.IN)}" width="${ancho}" height="${y(b.IN) - 1}" rx="2" fill="var(--series-1)"/>`;
+    if (b.OUT) s += `<rect x="${x}" y="${cero + 1}" width="${ancho}" height="${y(b.OUT) - 1}" rx="2" fill="var(--series-2)"/>`;
+    if (i % cadaN === 0) s += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--text-secondary)">${etiquetaMin(v, b.m)}</text>`;
+    s += `<rect class="hit" data-i="${i}" x="${m.l + paso * i}" y="${m.t}" width="${paso}" height="${H - m.t - m.b}" fill="transparent"/>`;
+  });
+  s += `<text x="${m.l + 4}" y="${m.t + 10}" font-size="11" fill="var(--text-secondary)">↑ entradas</text>`;
+  s += `<text x="${m.l + 4}" y="${H - m.b - 4}" font-size="11" fill="var(--text-secondary)">↓ salidas</text>`;
+  wrap.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entradas y salidas por minuto de ${esc(v.nombre)}">${s}</svg>`);
+  const svg = wrap.querySelector("svg");
+  svg.querySelectorAll(".hit").forEach(r => {
+    r.onmousemove = ev => {
+      const b = B[+r.dataset.i], box = wrap.getBoundingClientRect();
+      tip.innerHTML = `<b>${etiquetaMin(v, b.m)}</b><br>Entradas ${b.IN}<br>Salidas ${b.OUT}`;
+      tip.style.display = "block";
+      const px = ev.clientX - box.left;
+      tip.style.left = (px + 14 + tip.offsetWidth > box.width ? px - tip.offsetWidth - 14 : px + 14) + "px";
+      tip.style.top = "8px";
+      r.setAttribute("fill", "color-mix(in srgb, var(--text-secondary) 10%, transparent)");
+    };
+    r.onmouseleave = () => { tip.style.display = "none"; r.setAttribute("fill", "transparent"); };
+  });
+}
+
+// si al abrir la página ya hay un video en proceso, seguirlo
+fetch("/api/estado").then(r => r.json()).then(e => { if (e.estado === "procesando") { $("procesar").disabled = true; esperar(); } });
+cargarMetricas();
+</script>
+</body>
+</html>

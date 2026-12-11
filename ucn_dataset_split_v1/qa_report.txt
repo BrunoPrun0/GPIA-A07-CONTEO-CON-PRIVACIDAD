@@ -1,0 +1,18 @@
+Total image rows: 506
+Fully reviewed: 506
+Status counts:
+  reviewed: 360
+  reviewed_empty: 146
+Split counts:
+  train: 317
+  test: 95
+  val: 73
+  purge: 21
+Manual-key distribution:
+  video_11am / train: 43
+  video_12pm / train: 67
+  video_4min / train: 23
+Source video path variants (metadata only):
+  video_11am: 1 path variant(s)
+  video_12pm: 2 path variant(s)
+  video_4min: 1 path variant(s)

@@ -1,0 +1,18 @@
+﻿aparece,desaparece,viene_de,va_hacia,cruza_A,direccion_en_A,nota
+29:30,29:39,derecha,portón,no,OUT,cruzó A antes de 29:30 (fuera del clip)
+29:30,29:38,derecha,portón,no,OUT,cruzó A antes de 29:30 (fuera del clip)
+29:30,29:41,derecha,portón,si,OUT,
+29:30,29:42,derecha,portón,si,OUT,
+30:10,30:12,derecha,abajo,no,IN,
+30:30,30:46,portón,derecha,si,IN,
+30:36,30:40,abajo,derecha,no,IN,
+31:12,32:32,portón,portón,no,OUT,"entra por la derecha, se queda sin cruzar y desaparece por el portón"
+31:20,31:34,portón,derecha,si,IN,
+32:00,32:24,derecha,portón,si,OUT,
+33:03,33:16,derecha,portón,si,OUT,
+33:17,33:45,derecha,portón,si,OUT,
+33:42,33:46,derecha,abajo,no,IN,
+33:54,34:14,derecha,portón,si,OUT,
+34:01,34:17,derecha,portón,si,OUT,
+34:09,34:12,derecha,abajo,no,IN,
+34:16,34:29,portón,derecha,si,IN,

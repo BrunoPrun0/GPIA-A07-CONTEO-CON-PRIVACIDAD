@@ -1,0 +1,123 @@
+{
+  "_nota": "Inventario técnico al 10/12/2026, hecho por el agente que trabajó en el repositorio ucn_dataset_toolkit_v2_incremental_review (entrenamiento, conteo y validación) y revisó el prototipo pruebasYOLO. Rutas relativas a esos repositorios. null = no encontrado; no se estimó nada.",
+  "repositorio": {
+    "url": null,
+    "commit": null,
+    "evidencia": "ucn_dataset_toolkit_v2_incremental_review no es un repositorio git (sin .git). pruebasYOLO sí: commit f72fdee ('xd'), sin remoto revisado."
+  },
+  "entorno": {
+    "inferencia_local": {
+      "python": "3.13.0", "ultralytics": "8.4.191", "supervision": "0.31.2", "torch": "2.14.1+cpu", "opencv": "5.0.0", "trackers": "versión no expuesta por el paquete",
+      "cpu": "AMD Ryzen 5 5600 (6 núcleos)", "ram_gb": 15.9, "gpu": false,
+      "evidencia": "entorno pruebasYOLO/.venv (el .venv del toolkit está roto: apunta a otro usuario)"
+    },
+    "entrenamiento": {
+      "servidor": "servidor UCN 'enterprise' (acceso por puente SSH entregado por el profesor)",
+      "gpu": "NVIDIA RTX A5000 24 GB", "cpu": "AMD EPYC 64 núcleos", "ram_gb": 503,
+      "python": "3.11", "ultralytics": "8.4.231", "torch": "2.15.0+cu132",
+      "evidencia": "models/custom_v1/train_log.txt; salida de nvidia-smi entregada por el usuario"
+    }
+  },
+  "videos_entrenamiento": {
+    "cantidad": 3,
+    "detalle": [
+      {"id": "video_12pm", "archivo_original": "ESC01_20261130-1200.mkv", "duracion_min": 90, "resolucion": "1920x1080", "fps": 25, "escenario": "Portería UCN (cámara ESC01), 30/11/2026 desde las 12:00, día soleado", "evidencia": "lectura con OpenCV del archivo; overlay de la cámara 'PORTERIA UCN'"},
+      {"id": "video_11am", "duracion_min": "≈60 (la partición usa minutos 0–60)", "resolucion": null, "fps": null, "escenario": "misma portería, 11:00", "evidencia": "ucn_dataset_split_v1/README.md; resolución y fps no verificados"},
+      {"id": "video_4min", "duracion_min": 4, "resolucion": null, "fps": null, "escenario": "misma portería", "evidencia": "ucn_dataset_split_v1/README.md; usado antes para elegir configuración del detector, por eso va todo a train"}
+    ],
+    "entregados_por": "profesor Bekios (según el usuario)"
+  },
+  "frames_etiquetados": {
+    "total_revisados": 506, "con_personas": 360, "vacios": 146,
+    "usados_tras_purga": 485, "excluidos_purga": 21,
+    "cajas": {"train": 687, "val": 87, "test": 99, "total": 873},
+    "capturas_manuales_dificiles": "43 (11am, oclusiones) + 67 (12pm), todas en train",
+    "herramienta": "anotador propio del toolkit (annotate_yolo.py, OpenCV) sobre pre-anotaciones de YOLO11x o YOLO11l (preannotate_yolo.py, conf 0,10, imgsz 960); auditoría con audit_dataset.py --require-reviewed",
+    "proceso": "pre-anotación automática con YOLO (formato YOLO) + revisión manual de cada imagen (estados reviewed / reviewed_empty)",
+    "formato": "YOLO txt, una clase: 0 = person",
+    "criterio_etiquetado": "se etiqueta toda persona visible, incluidas las parcialmente ocluidas, pequeñas o cortadas en el borde; se borran falsos positivos y se corrigen cajas; cada imagen se confirma como reviewed (con personas) o reviewed_empty (sin personas); el dataset bloquea imágenes sin confirmar",
+    "evidencia": "README.md (secciones 3 a 5); ucn_dataset_split_v1/README.md y qa_report.txt; tests/test_preannotate.py; data/yolo_dataset/labels/*; conteo de cajas hecho el 10/12"
+  },
+  "particion": {
+    "tipo": "por bloques de tiempo dentro de cada video, con purga de ±30 s en cada frontera (NO por video)",
+    "train": "317 imágenes: video_4min completo; 11am min 10–30 y 40–60; 12pm min 0–10 y 50–70",
+    "val": "73 imágenes: 11am min 0–10 y 30–40; 12pm min 10–20",
+    "test": "95 imágenes: solo 12pm, min 20–50 y 70–90",
+    "semilla_entrenamiento": 42,
+    "limitacion": "test es del mismo día y cámara que train; no mide generalización a otro día ni a otra cámara",
+    "evidencia": "ucn_dataset_split_v1/README.md; models/custom_v1/args.yaml"
+  },
+  "detector": {
+    "prototipo_octubre": "YOLO26n y YOLO26s preentrenados (COCO), comparados el 27/10 contando cruces sobre el mismo video; NO YOLOv8",
+    "modelo_actual": "YOLO11s ajustado (fine-tuning) con los frames etiquetados: models/custom_v1/weights/best.pt",
+    "baseline_comparado": "YOLO11s preentrenado (COCO)",
+    "criterio_seleccion": "mejor época por fitness de Ultralytics en validación (época 84 de 100); no hay evidencia de un criterio 'por confianza'",
+    "umbral_confianza": 0.25,
+    "umbral_activacion_track": 0.4,
+    "imgsz_inferencia": 960,
+    "evidencia": "pruebasYOLO/contar.py y conteos_yolo26*_*.csv; conteo/contar_lineas.py"
+  },
+  "tracking": {
+    "algoritmo": "ByteTrack (paquete 'trackers' de Roboflow), solo movimiento, sin embeddings de apariencia",
+    "alternativas_probadas": "OC-SORT (27/10, prototipo)",
+    "evidencia": "conteo/contar_lineas.py; pruebasYOLO/conteos_yolo26n_ocsort.csv"
+  },
+  "conteo": {
+    "linea": "'Bext': diagonal de (0,652; 0,13) a (0,345; 1,00) en coordenadas relativas; sigue el borde exterior del lomo de toro y del paso de cebra. IN = cruza hacia el lado del campus (derecha); OUT = hacia el portón y la salida de autos",
+    "regla": "punto de los pies (bottom-center) de cada track; supervision LineZone con minimum_crossing_threshold = 5 frames",
+    "historia": "A (vertical central) y B (diagonal) empataron en val (12/12 cruces); Felipe eligió B extendida; se corrió para no ir sobre las franjas. Fijada el 10/12 antes de mirar test",
+    "configuracion": "diccionario LINEAS y argumentos de línea de comandos en conteo/contar_lineas.py (fuera de los pesos del modelo)",
+    "evidencia": "conteo/contar_lineas.py; conteo/linea_Bext_propuesta_v2.jpg"
+  },
+  "entrenamiento": {
+    "ocurrio": true, "fecha": "10/12/2026",
+    "modelo_base": "yolo11s.pt", "epocas": 100, "mejor_epoca": 84, "early_stopping_patience": 20, "se_detuvo_antes": false,
+    "imgsz": 960, "batch": 16, "semilla": 42, "close_mosaic": 10,
+    "tiempo_s": 367,
+    "metricas_val": {"precision": 0.986, "recall": 0.805, "mAP50": 0.865, "mAP50_95": 0.652},
+    "metricas_val_baseline_yolo11s": {"precision": 0.897, "recall": 0.724, "mAP50": 0.808, "mAP50_95": 0.624},
+    "observacion": "colapso transitorio en épocas 3–6 (mAP50 = 0), recuperado desde la época 8",
+    "metricas_test_deteccion": null,
+    "evidencia": "models/custom_v1/results.csv, args.yaml, train_log.txt; comparación en val con ucn_yolo_training_v1/compare_models.py"
+  },
+  "mediciones_error_fps": [
+    {
+      "que": "conteo de cruces en validación, líneas A y B",
+      "video": "video_12pm (F01), min 12:00–17:00",
+      "resultado": "12/12 cruces coinciden con el conteo manual (IN 4, OUT 8), ambas líneas",
+      "fecha": "10/12/2026", "evidencia": "conteo/calibracion_val_12-17_eventos.csv; conteo/conteo_manual_val_12-17.csv"
+    },
+    {
+      "que": "EAP de conteo en test, línea Bext, evaluado una sola vez y a ciegas",
+      "video": "video_12pm (F01), min 29:30–34:30 (bloque de test)",
+      "resultado": "IN 3/3 y OUT 7/7; EAP 0 % en entradas y 0 % en salidas; 10 de 10 cruces coinciden uno a uno",
+      "fecha": "10/12/2026",
+      "conteo_manual": "Diego Parga, una persona, antes de ver el resultado del sistema; sin doble conteo independiente",
+      "evidencia": "conteo/test_2930-3430_Bext_eventos.csv; conteo/conteo_manual_test_2930-3430.csv"
+    },
+    {
+      "que": "velocidad de inferencia en CPU",
+      "video": "mismo tramo de test",
+      "resultado": "8,3 FPS (Ryzen 5 5600, imgsz 960, incluyendo difuminado y escritura de video); el video es de 25 fps",
+      "fecha": "10/12/2026", "evidencia": "salida de contar_lineas.py --difuminar"
+    },
+    {
+      "que": "SCRUM-35 'Medición de error' (24/11)",
+      "video": null, "resultado": null,
+      "evidencia": "no encontrado en estos repositorios. pruebasYOLO tiene conteos del 27/10 y 03/11 sobre videos de muestra (people-walking.mp4 y 'pets'), sin conteo manual asociado"
+    }
+  ],
+  "dashboard_y_servicio_metricas": {
+    "framework": null, "tipo": null, "recibe_datos_reales": null,
+    "evidencia": "no encontrado en estos repositorios. Existe pagina/index.html: página estática de presentación con el video de test difuminado y métricas; NO es el dashboard de SCRUM-36/38 ni el servicio SCRUM-37"
+  },
+  "carga_video_y_fuente_generica": {
+    "scrum_56": "no existe", "scrum_57": "no existe",
+    "evidencia": "contar_lineas.py procesa un archivo de video por línea de comandos, pero no hay módulo de carga ni plataforma"
+  },
+  "pruebas_automatizadas": {
+    "existen": ["tests/test_preannotate.py", "tests/test_review_filter.py", "tests/test_yolo_format.py"],
+    "cubren": "solo el toolkit de etiquetado (formato YOLO, filtros de revisión); no hay pruebas del conteo ni del dashboard",
+    "verificacion_funcional_conteo": "conteo/evaluar_trayectorias.py reproduce exactamente los 17 eventos de la línea A en val (prueba de regresión manual)"
+  }
+}
