@@ -1,0 +1,80 @@
+# Conteo manual de tramos de test (SCRUM-58/45)
+
+**Objetivo:** medir el error del sistema (meta del charter: < 5 %) en más tramos de test, con IN y OUT por separado. Hoy solo hay 1 tramo de 5 min.
+
+## Checklist de tramos
+
+Al terminar un tramo, marca la casilla, anota tu nombre y haz push del CSV. Todos los tramos están dentro de test (minutos 20–50 y 70–90 del video de las 12:00), a 2 min o más de cualquier imagen de train o val (revisado contra `ucn_dataset_split_v1/split_manifest.csv`).
+
+| Hecho | Tramo | Responsable | CSV manual | Sistema corrido |
+|---|---|---|---|---|
+| [ ] | 44:00–49:00 | Diego | `conteo/conteo_manual_test_4400-4900.csv` | [ ] |
+| [ ] | 39:00–44:00 | Felipe | `conteo/conteo_manual_test_3900-4400.csv` | [ ] |
+| [ ] | 71:00–76:00 | Felipe | `conteo/conteo_manual_test_7100-7600.csv` | [ ] |
+| [ ] | 80:00–85:00 | Felipe | `conteo/conteo_manual_test_8000-8500.csv` | [ ] |
+| [ ] | 24:30–29:30 (opcional) | Felipe | `conteo/conteo_manual_test_2430-2930.csv` | [ ] |
+
+**No usar** el tramo 29:30–34:30: ya se evaluó y vimos la salida del sistema.
+
+## 1. Contar un tramo
+
+Necesitas el video `ESC01_20261130-1200.mkv` (no está en el repo) y el entorno de Python del proyecto. En PowerShell, desde la carpeta del repo:
+
+```powershell
+$PY = "C:\ruta\a\.venv\Scripts\python.exe"           # tu Python con opencv
+$V  = "C:\ruta\a\ESC01_20261130-1200.mkv"
+& $PY conteo\conteo_manual.py $V --inicio 44:00 --fin 49:00 --salida conteo\conteo_manual_test_4400-4900.csv
+```
+
+Cambia `--inicio`, `--fin` y `--salida` según la fila de la checklist. Cada marca se guarda al instante. Si cierras la ventana a mitad, vuelve a correr el mismo comando y sigues donde quedaste.
+
+### Controles
+
+| Tecla | Acción |
+|---|---|
+| **I** | Entrada (cruza hacia el campus, lado "IN") |
+| **O** | Salida (cruza hacia el portón) |
+| **Espacio** | Pausa / continuar (el tramo parte en pausa) |
+| **A** / **D** (o ← →) | Retroceder / avanzar 2 s |
+| **,** / **.** | Fotograma anterior / siguiente (en pausa) |
+| **−** / **+** | Velocidad de 0,25x a 2x |
+| **Z** | Deshacer la última marca |
+| **Q** o **Esc** | Guardar y salir |
+
+### Reglas (iguales para los dos)
+
+1. Solo cuenta quien cruza la **línea magenta** (Bext), mirando los **pies**. Si alguien pasa por fuera de los extremos de la línea, no cuenta.
+2. **I** = cruza hacia el lado "IN (campus)". **O** = cruza hacia el portón.
+3. Cada cruce es una marca. Si alguien cruza y se devuelve, son dos marcas.
+4. Marca **en el momento del cruce**, no cuando la persona aparece.
+5. Si alguien ya está sobre la línea al iniciar el tramo, cuenta solo si termina de cruzar dentro del tramo.
+6. En grupos, pausa y avanza fotograma a fotograma hasta separar a cada persona.
+7. **Protocolo ciego:** no mires ninguna salida del sistema de ese tramo antes de terminar tu conteo. La línea Bext está congelada y no se ajusta con test.
+
+### Al terminar
+
+```powershell
+git add conteo\conteo_manual_test_4400-4900.csv conteo\INSTRUCCIONES_CONTEO_MANUAL.md
+git commit -m "Conteo manual tramo test 44:00-49:00"
+git push
+```
+
+## 2. Correr el sistema (solo después del conteo manual)
+
+Tarda unos 15 minutos por tramo en CPU:
+
+```powershell
+& $PY conteo\contar_lineas.py $V --inicio 44:00 --fin 49:00 --lineas Bext --salida conteo\test_4400-4900_Bext
+```
+
+Esto genera `conteo\test_4400-4900_Bext_eventos.csv`, que se sube al repo, y un `.mp4` sin difuminar, que se queda local porque `.gitignore` lo ignora y no se publica. Marca "Sistema corrido" en la checklist.
+
+## 3. Comparar (cuando haya tramos con ambos CSV)
+
+```powershell
+& $PY conteo\comparar_conteos.py --detalle `
+    --manual  conteo\conteo_manual_test_4400-4900.csv conteo\conteo_manual_test_3900-4400.csv `
+    --sistema conteo\test_4400-4900_Bext_eventos.csv   conteo\test_3900-4400_Bext_eventos.csv
+```
+
+Entrega el error IN y OUT por tramo y en total, y lista los cruces sin pareja (perdidos o falsos). Ese resultado va al informe (resultados y OE4) y a la diapositiva 9, aunque el error supere el 5 %: se informa tal como salga.
