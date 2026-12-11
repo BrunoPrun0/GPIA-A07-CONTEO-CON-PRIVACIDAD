@@ -8,13 +8,21 @@ Al terminar un tramo, marca la casilla, anota tu nombre y haz push del CSV. Todo
 
 | Hecho | Tramo | Responsable | CSV manual | Sistema corrido |
 |---|---|---|---|---|
-| [X] | 44:00–49:00 | Diego | `conteo/conteo_manual_test_4400-4900.csv` | [ ] |
+| [X] | 44:00–49:00 | Diego | `conteo/conteo_manual_test_4400-4900.csv` | [X] manual IN 4 / OUT 9 · sistema IN 4 / OUT 10 |
 | [ ] | 39:00–44:00 | Felipe | `conteo/conteo_manual_test_3900-4400.csv` | [ ] |
 | [ ] | 71:00–76:00 | Felipe | `conteo/conteo_manual_test_7100-7600.csv` | [ ] |
 | [ ] | 80:00–85:00 | Felipe | `conteo/conteo_manual_test_8000-8500.csv` | [ ] |
 | [ ] | 24:30–29:30 (opcional) | Felipe | `conteo/conteo_manual_test_2430-2930.csv` | [ ] |
 
 **No usar** el tramo 29:30–34:30: ya se evaluó y vimos la salida del sistema.
+
+## Discrepancias auditadas
+
+Las discrepancias se revisan después del conteo ciego y se documentan aquí. El CSV manual **no se modifica**: el resultado que se informa es el original.
+
+| Tramo | Momento | Manual | Sistema | Revisión del video (11/12, Diego) | Conclusión |
+|---|---|---|---|---|---|
+| 44:00–49:00 | 45:08–45:12 | 1 OUT (45:10.12) | 2 OUT (45:08.92 track 37; 45:11.08 track 29) | Un solo hombre cruza: camina **sobre** la línea y termina en el lado izquierdo (portón), saliendo hacia abajo. Al inicio aparece una mujer que se mueve siempre por el lado izquierdo y nunca cruza. | **Falso positivo del sistema (doble conteo).** El conteo manual es correcto. Causa probable: al caminar sobre la línea, el tracker partió a la persona en dos tracks (o intercambió su ID con el de la mujer cercana), y cada track contó un cruce. |
 
 ## 1. Contar un tramo
 
