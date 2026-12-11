@@ -2,8 +2,8 @@
   "_nota": "Inventario técnico al 10/12/2026, hecho por el agente que trabajó en el repositorio ucn_dataset_toolkit_v2_incremental_review (entrenamiento, conteo y validación) y revisó el prototipo pruebasYOLO. Rutas relativas a esos repositorios. null = no encontrado; no se estimó nada.",
   "repositorio": {
     "url": null,
-    "commit": null,
-    "evidencia": "ucn_dataset_toolkit_v2_incremental_review no es un repositorio git (sin .git). pruebasYOLO sí: commit f72fdee ('xd'), sin remoto revisado."
+    "commit": "1196643 (rama main, 10/12/2026; repositorio local, sin remoto todavía)",
+    "evidencia": "git init del 10/12 en ucn_dataset_toolkit_v2_incremental_review; antes no era repositorio. pruebasYOLO sí: commit f72fdee ('xd'), sin remoto revisado."
   },
   "entorno": {
     "inferencia_local": {
@@ -116,8 +116,8 @@
     "evidencia": "contar_lineas.py procesa un archivo de video por línea de comandos, pero no hay módulo de carga ni plataforma"
   },
   "pruebas_automatizadas": {
-    "existen": ["tests/test_preannotate.py", "tests/test_review_filter.py", "tests/test_yolo_format.py"],
-    "cubren": "solo el toolkit de etiquetado (formato YOLO, filtros de revisión); no hay pruebas del conteo ni del dashboard",
+    "existen": ["tests/test_preannotate.py", "tests/test_review_filter.py", "tests/test_yolo_format.py", "plataforma/tests/test_plataforma.py"],
+    "cubren": "toolkit de etiquetado (8 pruebas, pasan) y plataforma de carga/conteo (12 pruebas, pasan; más 1 de regresión opcional con el modelo real)",
     "verificacion_funcional_conteo": "conteo/evaluar_trayectorias.py reproduce exactamente los 17 eventos de la línea A en val (prueba de regresión manual)"
   }
 }

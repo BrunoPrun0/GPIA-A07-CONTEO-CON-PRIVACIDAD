@@ -187,7 +187,10 @@ Después de escribir este archivo se construyó `plataforma/` (se inicia con `in
   - Un clip válido de 1 min (val 12:12) da 1 IN y 6 OUT, igual que `contar_lineas.py`.
   - Un segundo video mientras otro se procesa se rechaza.
   - El archivo temporal se borra al terminar.
-  - Propuesta: **Terminado o En revisión**, según la DoD. Falta subir el código a Git y escribir pruebas automatizadas.
+  - **Pruebas automatizadas (10/12):** 12 pruebas en `plataforma/tests/test_plataforma.py`, todas pasan. Cubren los criterios de aceptación: video válido, formato no admitido, archivo dañado, falla a mitad del proceso, video simultáneo, acumulación, quitar un video y borrado del temporal. Hay además una prueba de regresión con el modelo real (val 12:00–13:00 → 1 IN y 6 OUT). Las 8 pruebas del toolkit de etiquetado (`tests/`) también pasan.
+  - **Git (10/12):** repositorio inicializado con el commit `1196643` en la rama `main`. **Todavía no se subió a ningún remoto**: falta la URL del repositorio del equipo (SCRUM-9). Los datos con personas quedan fuera por `.gitignore`.
+  - **Manual:** `plataforma/README.md` (instalación, uso, configuración, errores, privacidad, API y pruebas). Sirve como base para T08.
+  - Propuesta: **Terminado** cuando el código esté en el repositorio remoto del equipo; mientras tanto, **En revisión**.
 - **SCRUM-37 (servicio de métricas):** es una API REST local en Flask (`/api/metricas`, `/api/estado`, `/api/videos`). Guarda solo conteos agregados por minuto en `plataforma/datos/conteos.json`, sin imágenes ni identificadores. Propuesta: **En revisión**.
 - **SCRUM-36/38 (dashboard):** el dashboard de la plataforma ya recibe datos reales. Hay que confirmar con el equipo si reemplaza al mockup anterior.
 - **RNF-01:** el video cargado se escribe en una carpeta temporal mientras se procesa y se borra al terminar, aunque falle. No se escriben fotogramas.
