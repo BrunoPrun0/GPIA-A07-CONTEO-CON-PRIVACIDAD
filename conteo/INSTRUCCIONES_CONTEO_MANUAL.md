@@ -8,7 +8,7 @@ Al terminar un tramo, marca la casilla, anota tu nombre y haz push del CSV. Todo
 
 | Hecho | Tramo | Responsable | CSV manual | Sistema corrido |
 |---|---|---|---|---|
-| [ ] | 44:00–49:00 | Diego | `conteo/conteo_manual_test_4400-4900.csv` | [ ] |
+| [X] | 44:00–49:00 | Diego | `conteo/conteo_manual_test_4400-4900.csv` | [ ] |
 | [ ] | 39:00–44:00 | Felipe | `conteo/conteo_manual_test_3900-4400.csv` | [ ] |
 | [ ] | 71:00–76:00 | Felipe | `conteo/conteo_manual_test_7100-7600.csv` | [ ] |
 | [ ] | 80:00–85:00 | Felipe | `conteo/conteo_manual_test_8000-8500.csv` | [ ] |
