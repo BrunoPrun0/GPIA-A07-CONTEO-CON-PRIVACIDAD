@@ -161,10 +161,10 @@ Supuesto: el corte se mueve al 10/12. Si el usuario mantiene el 08/12, aplica so
 | 7 | Diagnóstico | Brecha: −35,9 pp | Brecha: −46,2 pp |
 | 7 | Diagnóstico | Vigente: 47 de 88 SP (53 %) | Vigente: 51 de 88 SP (58 %) |
 | 7 | Diagnóstico | Faltan 41 SP (35 Must). | Faltan 37 SP (31 Must). |
-| 8 | Título (\*) | Evidencia del prototipo · SCRUM-54 / SCRUM-38 | Evidencia del prototipo · SCRUM-55 / SCRUM-45 |
-| 8 | Recuadro de captura (\*) | Insertar captura: frames etiquetados y dashboard | Captura de `pagina/index.html`: el video de test difuminado con la línea y el contador, y la curva de mAP. **Solo frames difuminados; no usar frames etiquetados sin difuminar** |
-| 8 | Qué muestra (\*) | Frames etiquetados. / Entradas y salidas. / Aforo estimado. | Modelo entrenado. / Entradas y salidas. / Conteo vs. manual. |
-| 8 | Pie (\*) | Datos de entrenamiento listos; el dashboard aún no recibe conteos de videos cargados. | Modelo entrenado y conteo probado; el dashboard aún no recibe videos cargados. |
+| 8 | Título (\*) | Evidencia del prototipo · SCRUM-54 / SCRUM-38 | Evidencia del prototipo · SCRUM-38 / SCRUM-56 / SCRUM-45 |
+| 8 | Recuadro de captura (\*) | Insertar captura: frames etiquetados y dashboard | Captura del dashboard real de la plataforma (`plataforma/static/index.html`, http://localhost:8000) después de procesar un video: resumen acumulado y gráfico de cruces por minuto. Reemplaza al mockup (decisión del 11/12, sección 4c). **Solo cifras y gráficos; ningún fotograma con personas** |
+| 8 | Qué muestra (\*) | Frames etiquetados. / Entradas y salidas. / Aforo estimado. | Video cargado y procesado. / Entradas, salidas y aforo neto. / Conteo vs. manual (10/10 en test). |
+| 8 | Pie (\*) | Datos de entrenamiento listos; el dashboard aún no recibe conteos de videos cargados. | Modelo entrenado y conteo validado; el dashboard ya muestra conteos reales de videos cargados. |
 | 9 | Subtítulo (\*) | Comprobaciones del motor de conteo · Resultados preliminares; el error aún no se mide | Comprobaciones del motor de conteo · Resultados preliminares; error medido en 1 tramo |
 | 9 | Fila 1 (\*) | Detección y tracking · Cumple · Modelo preentrenado elegido por confianza | Detección y tracking · Cumple · YOLO11s ajustado + ByteTrack |
 | 9 | Fila 4 (\*) | Datos de entrenamiento · Listos · Frames etiquetados de videos del prof. Bekios | Modelo entrenado · Cumple · mAP50 0,865 vs. 0,808 base (val) |
@@ -195,6 +195,51 @@ Después de escribir este archivo se construyó `plataforma/` (se inicia con `in
 - **SCRUM-36/38 (dashboard):** el dashboard de la plataforma ya recibe datos reales. Hay que confirmar con el equipo si reemplaza al mockup anterior.
 - **RNF-01:** el video cargado se escribe en una carpeta temporal mientras se procesa y se borra al terminar, aunque falle. No se escriben fotogramas.
 - **Rendimiento:** 8,5 FPS en CPU; un video de 5 min tarda unos 15 min en procesarse.
+
+## 4c. Actualización del 11/12: estructura del producto y correcciones al charter (para el informe)
+
+### Repositorio
+
+El código ya está en GitHub: https://github.com/BrunoPrun0/GPIA-A07-CONTEO-CON-PRIVACIDAD (rama `main`). Lo dicho en 4b ("todavía no se subió a ningún remoto") ya no aplica. Se cumple la condición para proponer SCRUM-56 como **Terminado**. Los datos con personas, los videos y los pesos base no están en el repositorio.
+
+### Qué es producto y qué no
+
+El repositorio tiene cuatro piezas. En el informe conviene separarlas para que no parezcan cuatro productos:
+
+| Pieza | Archivos | Rol | Objetivo del charter |
+|---|---|---|---|
+| Plataforma (dashboard, motor y API) | `plataforma/`, `models/custom_v1/weights/best.pt` | **Producto (MVP)**: lo que usaría la Jefatura de Seguridad | OE1 (dashboard), OE2 (motor), OE3 adaptado por el CR-01 (carga de video en vez de transmisión en vivo) |
+| Toolkit de dataset y entrenamiento | `curate_frames.py`, `preannotate_yolo.py`, `annotate_yolo.py`, `audit_dataset.py`, `build_dataset.py`, `ucn_dataset_split_v1/`, `ucn_yolo_training_v1/` | Herramienta interna para producir `best.pt`. No es parte del producto | Apoya a OE2 |
+| Conteo y validación | `conteo/contar_lineas.py`, `conteo/evaluar_trayectorias.py`, CSV de eventos y conteo manual | Evidencia: calibración en val y medición ciega en test | OE4 |
+| Página de presentación | `pagina/` | Comunicación de resultados (video difuminado) | Entregable académico, sin OE directo |
+
+El producto y la validación comparten la definición de las líneas: `plataforma/motor.py` importa `LINEAS` desde `conteo/contar_lineas.py`. Así, la plataforma usa exactamente la línea Bext validada en test.
+
+### Cumplimiento del MoSCoW del charter (Tabla 2)
+
+- **Must, conteo bidireccional:** cumplido.
+- **Must, dashboard con aforo, tasa de entradas y tasa de salidas:** cumplido. Muestra entradas, salidas, aforo neto y ritmo por hora.
+- **Should, exportación CSV o API:** cumplido mediante la API REST (`/api/metricas`). La interfaz **no** tiene un botón para exportar CSV. Si el informe dice "exportación CSV", hay que agregarlo o decir solo "API".
+- **Could, reportes históricos:** parcial. Hay un gráfico de cruces por minuto por video. No hay un reporte de horas de mayor afluencia.
+- **OE3, transmisión en vivo:** fuera de alcance por el CR-01 (SCRUM-57, postergada).
+- **OE4, error < 5 %:** IN 3 / OUT 7, que coincide 10/10 con el conteo manual en un clip de test de 5 min. La muestra es pequeña y tiene pocas oclusiones de grupo; declararlo como limitación (ver SCRUM-58/45).
+
+### Dashboard y mockup de SCRUM-36/38
+
+Según el charter, el producto es "un dashboard interactivo" (OE1, Must). El dashboard de la plataforma es la implementación de ese objetivo con datos reales.
+
+**Decisión del 11/12: el dashboard de la plataforma (`plataforma/static/index.html`) reemplaza al mockup de SCRUM-36/38.**
+
+- **Informe:** describir solo el dashboard real, sin el mockup. Donde se hable del dashboard, mostrar lo que entrega con datos medidos: entradas, salidas, aforo neto, ritmo por hora, cruces por minuto y videos procesados.
+- **Presentación, diapositiva 8:** usar una captura del dashboard real en vez del mockup. Las filas de la diapositiva 8 en la tabla de la sección 4 ya están actualizadas con esta decisión. La captura debe mostrar solo cifras y gráficos, sin fotogramas de personas.
+- **Jira:** lo actualiza el usuario.
+
+### Inconsistencias en el Project Charter (A07_GPIA_PCharter)
+
+1. **§7.3, Fase 1:** dice "OE1 (desarrollo del algoritmo)" y "OE2 (dashboard)". En §3.2 es al revés: OE1 es la interfaz y OE2 el motor analítico. Corregir la Fase 1.
+2. **§4 (párrafo inicial) y Figura 2 (5W1H):** dicen que el piloto es en el **Portón Playa**. El resto del documento dice **Portón Tegualda**. Unificar.
+3. **§5, Tablas 3–5:** proponen YOLOv8 + DeepSORT. Se usó **YOLO11s ajustado + ByteTrack**. Justificar el cambio en el informe: YOLO11 es la versión vigente de la misma familia, y ByteTrack viene integrado en supervision y no necesita un modelo de re-identificación, lo que también favorece la privacidad.
+4. **Entregable 1, criterio "no registrar ningún fotograma en disco":** la plataforma lo cumple (RNF-01). Las herramientas de validación (`conteo/*.mp4`) sí escriben video, pero son de uso interno y no son parte del producto. Aclararlo para que no parezca un incumplimiento.
 
 ## 5. Datos y privacidad
 
