@@ -25,6 +25,7 @@ Luego abre http://localhost:8000. En Windows basta con `iniciar_plataforma.bat`.
 1. Arrastra un video (MP4, MKV, AVI o MOV) y presiona **Procesar video**.
 2. El avance se ve en pantalla. En CPU procesa unos 8 fotogramas por segundo, así que un video de 5 minutos a 25 fps tarda unos 15 minutos.
 3. Al terminar se actualizan entradas, salidas, aforo neto, ritmo por hora y cruces por minuto.
+4. **Exportar CSV** (junto a "Videos procesados") descarga los cruces por minuto de todos los videos. El archivo usa `;` como separador y UTF-8 con BOM, así que se abre directo en Excel en español. Solo trae conteos, sin imágenes ni identificadores.
 
 Si el nombre del archivo trae la fecha y hora de la cámara (`ESC01_20261130-1200…`), el gráfico usa la hora real.
 
@@ -52,6 +53,7 @@ El video cargado se guarda en `plataforma/tmp/` solo mientras se procesa y se bo
 | POST | `/api/videos` (campo `video`) | 202 si se aceptó; 400, 409 o 413 con el motivo |
 | GET | `/api/estado` | estado, progreso y tiempo restante |
 | GET | `/api/metricas` | totales acumulados y cruces por minuto de cada video |
+| GET | `/api/exportar.csv` | cruces por minuto de todos los videos (video, procesado, línea, minuto, hora, entradas, salidas, neto) |
 | DELETE | `/api/videos/<id>` | quita los conteos de un video |
 
 ## Pruebas
@@ -60,4 +62,4 @@ El video cargado se guarda en `plataforma/tmp/` solo mientras se procesa y se bo
 python -m pytest plataforma/tests -q
 ```
 
-Son 12 pruebas rápidas (el modelo se reemplaza por un doble de prueba). La prueba de regresión con el modelo real corre solo si se define `UCN_VIDEO_12PM` con la ruta del video de las 12:00. Tarda unos 3 minutos y comprueba que val 12:00–13:00 dé 1 entrada y 6 salidas, igual que el conteo manual.
+Son 14 pruebas rápidas (incluida la exportación CSV) (el modelo se reemplaza por un doble de prueba). La prueba de regresión con el modelo real corre solo si se define `UCN_VIDEO_12PM` con la ruta del video de las 12:00. Tarda unos 3 minutos y comprueba que val 12:00–13:00 dé 1 entrada y 6 salidas, igual que el conteo manual.

@@ -182,3 +182,29 @@ def test_quitar_un_video_descuenta_sus_cruces(app, tmp_path, monkeypatch):
     assert app.delete(f"/api/videos/{vid}").status_code == 200
     assert app.get("/api/metricas").get_json()["total"]["IN"] == 0
     assert app.delete(f"/api/videos/{vid}").status_code == 404
+
+
+# ---------- exportación CSV (Should del charter) ----------
+
+def test_exportar_csv_entrega_cruces_por_minuto(app, tmp_path, monkeypatch):
+    doble_motor(monkeypatch, [(5.0, "IN"), (61.0, "OUT"), (62.0, "OUT")], duracion_s=125.0)
+    subir(app, video_sintetico(tmp_path / "v.mp4").read_bytes(), "ESC01_20261130-1212_clip.mp4"); esperar_fin()
+    r = app.get("/api/exportar.csv")
+    assert r.status_code == 200 and r.mimetype == "text/csv"
+    assert "attachment" in r.headers["Content-Disposition"]
+    texto = r.get_data(as_text=True)
+    assert texto.startswith("﻿"), "con BOM para que Excel lea bien los acentos"
+    filas = [f.split(";") for f in texto.lstrip("﻿").strip().split("\r\n")]
+    assert filas[0] == ["video", "procesado", "linea", "minuto", "hora", "entradas", "salidas", "neto"]
+    assert [(f[3], f[4], f[5], f[6], f[7]) for f in filas[1:]] == [
+        ("0", "12:12", "1", "0", "1"), ("1", "12:13", "0", "2", "-2"), ("2", "12:14", "0", "0", "0")]
+
+
+def test_exportar_csv_sin_videos_y_sin_formulas(app, tmp_path, monkeypatch):
+    texto = app.get("/api/exportar.csv").get_data(as_text=True)
+    assert texto.lstrip("﻿").strip().count("\r\n") == 0, "sin videos: solo el encabezado"
+    doble_motor(monkeypatch, [(1.0, "IN")], duracion_s=30.0)
+    subir(app, video_sintetico(tmp_path / "v.mp4").read_bytes(), "=HYPERLINK(1).mp4"); esperar_fin()
+    texto = app.get("/api/exportar.csv").get_data(as_text=True)
+    assert "'=HYPERLINK(1).mp4" in texto, "un nombre que empieza con = no debe ejecutarse como fórmula en Excel"
+    assert "track" not in texto.lower()

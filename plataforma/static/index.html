@@ -42,6 +42,10 @@
   button { font: inherit; border: 0; border-radius: 8px; padding: 10px 18px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; }
   button:disabled { opacity: .45; cursor: not-allowed; }
   button.secundario { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); padding: 4px 10px; font-weight: 500; font-size: .8rem; }
+  .boton-sec { color: var(--accent); border: 1px solid var(--accent); border-radius: 8px; padding: 6px 14px;
+               font-size: .9rem; font-weight: 600; text-decoration: none; }
+  .boton-sec:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .boton-sec[aria-disabled="true"] { opacity: .45; pointer-events: none; }
   .barra { height: 8px; background: var(--grid); border-radius: 99px; overflow: hidden; margin-top: 10px; }
   .barra i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
   #mensaje { margin-top: 10px; font-size: 0.9rem; min-height: 1.4em; }
@@ -112,7 +116,10 @@
     <div class="chart-wrap" id="grafico"><div class="tip" id="tip"></div></div>
   </div>
 
-  <h2>Videos procesados</h2>
+  <div class="fila" style="margin:36px 0 10px">
+    <h2 style="margin:0">Videos procesados</h2>
+    <a id="exportar" class="boton-sec" href="/api/exportar.csv" download aria-disabled="true">Exportar CSV</a>
+  </div>
   <div class="card" style="padding:6px 12px">
     <table>
       <thead><tr><th>Video</th><th>Inicio</th><th class="num">Duración</th><th class="num">Entradas</th><th class="num">Salidas</th><th class="num">Neto</th><th>Procesado</th><th></th></tr></thead>
@@ -194,6 +201,8 @@ async function cargarMetricas() {
   $("t-neto").textContent = (t.aforo_neto > 0 ? "+" : "") + t.aforo_neto;
   $("t-rin").textContent = t.ritmo_IN_h ?? "–"; $("t-rout").textContent = t.ritmo_OUT_h ?? "–";
   $("t-videos").textContent = t.videos; $("t-horas").textContent = t.videos ? `${(t.horas * 60).toFixed(1)} min de video` : "ninguno aún";
+  $("exportar").setAttribute("aria-disabled", datos.videos.length ? "false" : "true");
+  $("exportar").title = datos.videos.length ? "Cruces por minuto de todos los videos (abre en Excel)" : "Procesa un video primero";
   $("pie").textContent = `Modelo: ${datos.modelo} · Línea de conteo: ${datos.linea}`;
 
   const tb = $("tabla"); tb.innerHTML = "";

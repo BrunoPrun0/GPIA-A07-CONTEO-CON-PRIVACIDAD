@@ -219,7 +219,7 @@ El producto y la validación comparten la definición de las líneas: `plataform
 
 - **Must, conteo bidireccional:** cumplido.
 - **Must, dashboard con aforo, tasa de entradas y tasa de salidas:** cumplido. Muestra entradas, salidas, aforo neto y ritmo por hora.
-- **Should, exportación CSV o API:** cumplido mediante la API REST (`/api/metricas`). La interfaz **no** tiene un botón para exportar CSV. Si el informe dice "exportación CSV", hay que agregarlo o decir solo "API".
+- **Should, exportación CSV o API:** cumplido. Hay API REST (`/api/metricas`) y, desde el 11/12, un botón **Exportar CSV** en el dashboard (`/api/exportar.csv`): cruces por minuto de todos los videos, separador `;` para Excel, sin imágenes ni identificadores. Tiene 2 pruebas automatizadas (14 en total).
 - **Could, reportes históricos:** parcial. Hay un gráfico de cruces por minuto por video. No hay un reporte de horas de mayor afluencia.
 - **OE3, transmisión en vivo:** fuera de alcance por el CR-01 (SCRUM-57, postergada).
 - **OE4, error < 5 %:** IN 3 / OUT 7, que coincide 10/10 con el conteo manual en un clip de test de 5 min. La muestra es pequeña y tiene pocas oclusiones de grupo; declararlo como limitación (ver SCRUM-58/45).

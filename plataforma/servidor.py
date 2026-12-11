@@ -5,6 +5,7 @@
 - POST   /api/videos          carga un video y lo procesa en segundo plano (uno a la vez)
 - GET    /api/estado          progreso del video en proceso
 - GET    /api/metricas        totales acumulados y cruces por minuto de cada video
+- GET    /api/exportar.csv    cruces por minuto de todos los videos en CSV (para Excel)
 - DELETE /api/videos/<id>     quita los conteos de un video
 
 Privacidad: el video cargado se guarda en una carpeta temporal solo mientras se procesa
@@ -13,6 +14,8 @@ sin imágenes ni identificadores de personas.
 """
 from __future__ import annotations
 
+import csv
+import io
 import json
 import os
 import re
@@ -23,7 +26,7 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, request, send_from_directory
 
 import motor
 
@@ -132,6 +135,36 @@ def metricas():
                    ritmo_IN_h=round(IN / horas, 1) if horas else None,
                    ritmo_OUT_h=round(OUT / horas, 1) if horas else None),
         videos=videos, linea=CFG["linea"], modelo=CFG["modelo"])
+
+
+def celda_segura(valor) -> str:
+    """Evita que Excel interprete un nombre de archivo como fórmula (=, +, -, @)."""
+    texto = str(valor)
+    return "'" + texto if texto[:1] in ("=", "+", "-", "@") else texto
+
+
+def reloj_minuto(v: dict, m: int) -> str:
+    if not v.get("reloj_inicio"):
+        return ""
+    h, mi = map(int, v["reloj_inicio"].split(":"))
+    t = h * 60 + mi + m
+    return f"{t // 60 % 24:02d}:{t % 60:02d}"
+
+
+@app.get("/api/exportar.csv")
+def exportar_csv():
+    """Cruces por minuto de todos los videos, para abrir en Excel (separador ';', UTF-8 con BOM).
+    Solo conteos agregados: sin imágenes ni identificadores de personas."""
+    salida = io.StringIO()
+    w = csv.writer(salida, delimiter=";", lineterminator="\r\n")
+    w.writerow(["video", "procesado", "linea", "minuto", "hora", "entradas", "salidas", "neto"])
+    for v in leer_datos():
+        for b in v["minutos"]:
+            w.writerow([celda_segura(v["nombre"]), v["procesado"], v["linea"], b["m"],
+                        reloj_minuto(v, b["m"]), b["IN"], b["OUT"], b["IN"] - b["OUT"]])
+    nombre = f"conteos_{datetime.now():%Y%m%d-%H%M}.csv"
+    return Response("﻿" + salida.getvalue(), mimetype="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{nombre}"'})
 
 
 @app.delete("/api/videos/<vid>")
