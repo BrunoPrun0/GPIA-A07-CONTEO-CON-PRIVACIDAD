@@ -12,15 +12,41 @@ runs/
 *.mkv
 *.avi
 *.mov
+*.webm
+*.m4v
+*.wmv
+*.mpg
+*.mpeg
 *.jpg
 *.jpeg
 *.png
+*.bmp
+*.webp
+*.gif
+*.tif
+*.tiff
 !models/custom_v1/*.png
 pagina/media/
 
 # Paquetes y respaldos grandes
 *.zip
 *.tgz
+*.tar.gz
+*.7z
+*.rar
+
+# Configuración local del editor / agente (puede tener rutas o permisos personales)
+.vscode/
+.idea/
+.claude/settings.local.json
+.env
+# contexto para el agente: se comparte a mano, no por el repo
+CLAUDE.md
+
+# Basura del sistema
+Thumbs.db
+desktop.ini
+.DS_Store
 
 # Pesos base descargables (los pesos entrenados sí se versionan)
 /yolo11s.pt
