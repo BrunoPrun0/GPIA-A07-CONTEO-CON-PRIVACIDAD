@@ -9,10 +9,10 @@ Al terminar un tramo, marca la casilla, anota tu nombre y haz push del CSV. Todo
 | Hecho | Tramo | Responsable | CSV manual | Sistema corrido |
 |---|---|---|---|---|
 | [X] | 44:00–49:00 | Diego | `conteo/conteo_manual_test_4400-4900.csv` | [X] manual IN 4 / OUT 9 · sistema IN 4 / OUT 10 |
-| [ ] | 39:00–44:00 | Felipe | `conteo/conteo_manual_test_3900-4400.csv` | [ ] |
-| [ ] | 71:00–76:00 | Felipe | `conteo/conteo_manual_test_7100-7600.csv` | [ ] |
-| [ ] | 80:00–85:00 | Felipe | `conteo/conteo_manual_test_8000-8500.csv` | [ ] |
-| [ ] | 24:30–29:30 (opcional) | Felipe | `conteo/conteo_manual_test_2430-2930.csv` | [ ] |
+| [X] | 39:00–44:00 | Felipe | `conteo/conteo_manual_test_3900-4400.csv` | [X] manual IN 3 / OUT 6 · sistema IN 3 / OUT 5 |
+| [X] | 71:00–76:00 | Felipe | `conteo/conteo_manual_test_7100-7600.csv` | [X] manual IN 4 / OUT 20 · sistema IN 4 / OUT 18 |
+| [X] | 80:00–85:00 | Felipe | `conteo/conteo_manual_test_8000-8500.csv` | [X] manual IN 11 / OUT 4 · sistema IN 12 / OUT 3 |
+| [X] | 24:30–29:30 (opcional) | Felipe | `conteo/conteo_manual_test_2430-2930.csv` | [X] manual IN 0 / OUT 7 · sistema IN 0 / OUT 7 |
 
 **No usar** el tramo 29:30–34:30: ya se evaluó y vimos la salida del sistema.
 
@@ -29,9 +29,17 @@ Las discrepancias se revisan después del conteo ciego y se documentan aquí. El
 Necesitas el video `ESC01_20261130-1200.mkv` (no está en el repo) y el entorno de Python del proyecto. En PowerShell, desde la carpeta del repo:
 
 ```powershell
-$PY = "C:\ruta\a\.venv\Scripts\python.exe"           # tu Python con opencv
-$V  = "C:\ruta\a\ESC01_20261130-1200.mkv"
+$PY = ".venv\Scripts\python.exe"                      # entorno del repo (crear una vez, ver abajo)
+$V  = "C:\ruta\a\ESC01_20261130-1200.mkv"             # o video12pm.mkv: es el mismo video
 & $PY conteo\conteo_manual.py $V --inicio 44:00 --fin 49:00 --salida conteo\conteo_manual_test_4400-4900.csv
+```
+
+Si el repo no tiene `.venv`, créalo una vez (sirve para el conteo manual, el sistema y la plataforma; `.gitignore` lo excluye):
+
+```powershell
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r plataforma\requirements.txt
+.venv\Scripts\python.exe -m pytest plataforma\tests tests -q   # debe pasar todo
 ```
 
 Cambia `--inicio`, `--fin` y `--salida` según la fila de la checklist. Cada marca se guarda al instante. Si cierras la ventana a mitad, vuelve a correr el mismo comando y sigues donde quedaste.
