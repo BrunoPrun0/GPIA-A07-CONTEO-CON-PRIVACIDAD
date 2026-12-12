@@ -1,0 +1,21 @@
+﻿Fecha: 2026-12-12 18:04
+Equipo: AMD Ryzen 5 5600, 16 GB RAM, sin GPU; Python 3.13.0, ultralytics 8.4.191, supervision 0.31.2, torch 2.14.1+cpu
+Comando: contar_lineas.py ESC01_20261130-1200.mkv --inicio 12:00 --fin 17:00 --lineas Bext --ciego --trayectorias --salida conteo/rendimiento_val_12-17 (imgsz 960, conf 0.25, activacion 0.4, min_frames 5; modo ciego: no escribe video)
+
+500/7500 frames | 9.0 FPS | faltan ~12.9 min
+1000/7500 frames | 9.0 FPS | faltan ~12.1 min
+1500/7500 frames | 8.9 FPS | faltan ~11.2 min
+2000/7500 frames | 8.9 FPS | faltan ~10.3 min
+2500/7500 frames | 8.9 FPS | faltan ~9.4 min
+3000/7500 frames | 8.9 FPS | faltan ~8.5 min
+3500/7500 frames | 8.9 FPS | faltan ~7.5 min
+4000/7500 frames | 8.9 FPS | faltan ~6.6 min
+4500/7500 frames | 8.9 FPS | faltan ~5.6 min
+5000/7500 frames | 8.9 FPS | faltan ~4.7 min
+5500/7500 frames | 8.9 FPS | faltan ~3.8 min
+6000/7500 frames | 8.9 FPS | faltan ~2.8 min
+6500/7500 frames | 8.9 FPS | faltan ~1.9 min
+7000/7500 frames | 8.8 FPS | faltan ~0.9 min
+
+Tramo 12:00-17:00 | 7500 frames | 8.8 FPS
+Modo ciego: solo trayectorias en conteo\rendimiento_val_12-17_trayectorias.csv
