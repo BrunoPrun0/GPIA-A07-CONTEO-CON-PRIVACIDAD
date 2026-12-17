@@ -5,7 +5,7 @@ Herramientas locales para seleccionar fotogramas, generar preanotaciones con YOL
 ## Flujo recomendado
 
 1. Extraer fotogramas con `curate_frames.py`.
-2. Generar cajas iniciales con un modelo grande (`yolo11x.pt` o `yolo11l.pt`) usando `preannotate_yolo.py`.
+2. Generar cajas iniciales con un modelo (`yolo11x.pt` o `yolo11l.pt`) usando `preannotate_yolo.py`.
 3. Revisar **todas** las imágenes con `annotate_yolo.py`: agregar personas omitidas, borrar falsos positivos y mover/redimensionar cajas incorrectas.
 4. Auditar con `audit_dataset.py --require-reviewed`.
 5. Construir train/val/test por fuente y bloques temporales con `build_dataset.py`.
