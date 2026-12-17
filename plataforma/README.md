@@ -56,10 +56,16 @@ El video cargado se guarda en `plataforma/tmp/` solo mientras se procesa y se bo
 | GET | `/api/exportar.csv` | cruces por minuto de todos los videos (video, procesado, línea, minuto, hora, entradas, salidas, neto) |
 | DELETE | `/api/videos/<id>` | quita los conteos de un video |
 
+## Fuentes de video
+
+El motor recibe los fotogramas desde una fuente (`fuentes.py`). Hoy la única implementada es `FuenteArchivo`, para videos cargados. Para agregar otra se crea una clase que herede de `FuenteVideo` y se llama a `motor.contar_fuente(fuente, cfg)`; la detección, el seguimiento y el conteo no cambian.
+
+La conexión a una cámara en vivo **no está implementada** y quedó fuera de alcance (CR-01). Además de la fuente, requiere acceso a la cámara, un equipo que procese a la velocidad del video y guardar los conteos mientras la señal sigue abierta.
+
 ## Pruebas
 
 ```bash
 python -m pytest plataforma/tests -q
 ```
 
-Son 14 pruebas rápidas (incluida la exportación CSV) (el modelo se reemplaza por un doble de prueba). La prueba de regresión con el modelo real corre solo si se define `UCN_VIDEO_12PM` con la ruta del video de las 12:00. Tarda unos 3 minutos y comprueba que val 12:00–13:00 dé 1 entrada y 6 salidas, igual que el conteo manual.
+Son 18 pruebas rápidas, incluidas la exportación CSV y las fuentes de video (el modelo se reemplaza por un doble de prueba). La prueba de regresión con el modelo real corre solo si se define `UCN_VIDEO_12PM` con la ruta del video de las 12:00. Tarda unos 3 minutos y comprueba que val 12:00–13:00 dé 1 entrada y 6 salidas, igual que el conteo manual.

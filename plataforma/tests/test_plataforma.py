@@ -103,6 +103,61 @@ def test_regresion_modelo_real_en_validacion():
     assert (evs.count("IN"), evs.count("OUT")) == (1, 6)
 
 
+# ---------- fuentes de video (SCRUM-57) ----------
+
+class FuenteEnMemoria(motor.FuenteVideo):
+    """Fuente distinta de un archivo y sin final conocido, como lo sería una cámara."""
+    fps, ancho, alto = 25.0, 640, 360
+
+    def __init__(self, posiciones):
+        self.posiciones, self.cerrada = posiciones, False
+
+    def fotogramas(self):
+        for x in self.posiciones:
+            frame = np.zeros((self.alto, self.ancho, 3), np.uint8)
+            frame[0, 0, 0], frame[0, 0, 1] = x // 256, x % 256  # el detector falso lee aquí la posición
+            yield frame
+
+    def cerrar(self):
+        self.cerrada = True
+
+
+def detector_falso(frame, **_):
+    """Una persona de 40x100 px con los pies en y=220."""
+    import torch
+    from ultralytics.engine.results import Results
+    x = int(frame[0, 0, 0]) * 256 + int(frame[0, 0, 1])
+    return [Results(frame, path="", names={0: "persona"}, boxes=torch.tensor([[x - 20., 120., x + 20., 220., 0.9, 0.]]))]
+
+
+@pytest.mark.parametrize("posiciones, esperado", [(range(200, 500, 4), ["IN"]), (range(500, 200, -4), ["OUT"])])
+def test_una_fuente_nueva_se_cuenta_sin_cambiar_el_motor(monkeypatch, posiciones, esperado):
+    monkeypatch.setattr(motor, "cargar_modelo", lambda _: detector_falso)
+    fuente = FuenteEnMemoria(posiciones)
+    r = motor.contar_fuente(fuente, servidor.CFG)
+    assert [ev for _, ev in r["eventos"]] == esperado
+    assert r["frames"] == len(posiciones)
+    assert fuente.cerrada
+
+
+def test_la_fuente_se_cierra_aunque_el_conteo_falle(monkeypatch):
+    def falla(*_, **__):
+        raise RuntimeError("falla del detector")
+    monkeypatch.setattr(motor, "cargar_modelo", lambda _: falla)
+    fuente = FuenteEnMemoria(range(200, 220))
+    with pytest.raises(RuntimeError):
+        motor.contar_fuente(fuente, servidor.CFG)
+    assert fuente.cerrada
+
+
+def test_fuente_archivo_entrega_solo_el_tramo_pedido(tmp_path):
+    ruta = video_sintetico(tmp_path / "ok.mp4", frames=50, fps=25)
+    fuente = motor.FuenteArchivo(ruta, inicio_s=0.4, fin_s=1.2)
+    assert fuente.total == 20
+    assert len(list(fuente.fotogramas())) == 20
+    fuente.cerrar()
+
+
 # ---------- agregación ----------
 
 def test_agregar_por_minuto_y_reloj_de_la_camara():

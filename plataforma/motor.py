@@ -3,25 +3,23 @@
 Misma cadena validada en conteo/contar_lineas.py: YOLO11s ajustado -> ByteTrack ->
 sv.LineZone con la línea fija de config.json. Los frames solo se leen en memoria:
 no se escribe ninguna imagen y el resultado son solo instantes de cruce y sentido.
+De dónde vienen los frames lo decide la fuente (ver fuentes.py).
 """
 from __future__ import annotations
 
 import sys
 from pathlib import Path
 
-import cv2
 import numpy as np
 import supervision as sv
 from trackers import ByteTrackTracker
 from ultralytics import YOLO
 
+from fuentes import FuenteArchivo, FuenteVideo, VideoInvalido, inspeccionar  # noqa: F401  (servidor.py los usa desde aquí)
+
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "conteo"))
 from contar_lineas import LINEAS, lado  # noqa: E402  (una sola definición de las líneas)
-
-
-class VideoInvalido(Exception):
-    """El archivo no se puede leer como video; el conteo acumulado no se toca."""
 
 
 _modelos: dict[str, YOLO] = {}
@@ -33,33 +31,22 @@ def cargar_modelo(ruta: str) -> YOLO:
     return _modelos[ruta]
 
 
-def inspeccionar(ruta: Path) -> dict:
-    """Valida que el archivo sea un video legible antes de procesarlo."""
-    cap = cv2.VideoCapture(str(ruta))
-    try:
-        if not cap.isOpened():
-            raise VideoInvalido("El archivo no se pudo abrir como video.")
-        fps = cap.get(cv2.CAP_PROP_FPS)
-        W, H = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        ok, _ = cap.read()
-        if not ok or fps <= 0 or W <= 0 or H <= 0:
-            raise VideoInvalido("El archivo no contiene fotogramas de video legibles.")
-        return dict(fps=fps, ancho=W, alto=H, frames=max(n, 0))
-    finally:
-        cap.release()
-
-
 def contar(ruta: Path, cfg: dict, progreso=None, inicio_s: float = 0.0, fin_s: float | None = None) -> dict:
-    """Procesa el video y devuelve los cruces (segundo dentro del video, 'IN'/'OUT')."""
-    info = inspeccionar(ruta)
-    fps, W, H = info["fps"], info["ancho"], info["alto"]
-    cap = cv2.VideoCapture(str(ruta))
-    f_ini = int(inicio_s * fps)
-    f_fin = int(fin_s * fps) if fin_s else (info["frames"] or None)
-    if f_ini:
-        cap.set(cv2.CAP_PROP_POS_FRAMES, f_ini)
-    total = (f_fin - f_ini) if f_fin else None
+    """Cuenta los cruces de un archivo de video."""
+    return contar_fuente(FuenteArchivo(ruta, inicio_s, fin_s), cfg, progreso)
+
+
+def contar_fuente(fuente: FuenteVideo, cfg: dict, progreso=None) -> dict:
+    """Procesa una fuente y devuelve los cruces (segundo dentro del video, 'IN'/'OUT')."""
+    try:
+        return _contar(fuente, cfg, progreso)
+    finally:
+        fuente.cerrar()
+
+
+def _contar(fuente: FuenteVideo, cfg: dict, progreso) -> dict:
+    fps, W, H = fuente.fps, fuente.ancho, fuente.alto
+    f_ini = int(fuente.inicio_s * fps)
 
     linea = LINEAS[cfg["linea"]]
     p1, p2, ref = [(x * W, y * H) for x, y in (linea["p1"], linea["p2"], linea["lado_in"])]
@@ -72,25 +59,19 @@ def contar(ruta: Path, cfg: dict, progreso=None, inicio_s: float = 0.0, fin_s: f
                                high_conf_det_threshold=cfg["activacion"])
 
     eventos, n = [], 0
-    try:
-        while total is None or n < total:
-            ok, frame = cap.read()
-            if not ok:
-                break
-            r = modelo(frame, classes=[0], conf=cfg["conf"], imgsz=cfg["imgsz"], verbose=False)[0]
-            det = tracker.update(sv.Detections.from_ultralytics(r))
-            det = det[det.tracker_id != -1]
-            a, b = zona.trigger(det)
-            if (a | b).any():
-                anclas = det.get_anchors_coordinates(sv.Position.BOTTOM_CENTER)
-                for i in np.flatnonzero(a | b):
-                    ev = "IN" if np.sign(lado(p1, p2, anclas[i])) == signo_in else "OUT"
-                    eventos.append((round((f_ini + n) / fps, 2), ev))
-            n += 1
-            if progreso and n % 25 == 0:
-                progreso(n, total)
-    finally:
-        cap.release()
+    for frame in fuente.fotogramas():
+        r = modelo(frame, classes=[0], conf=cfg["conf"], imgsz=cfg["imgsz"], verbose=False)[0]
+        det = tracker.update(sv.Detections.from_ultralytics(r))
+        det = det[det.tracker_id != -1]
+        a, b = zona.trigger(det)
+        if (a | b).any():
+            anclas = det.get_anchors_coordinates(sv.Position.BOTTOM_CENTER)
+            for i in np.flatnonzero(a | b):
+                ev = "IN" if np.sign(lado(p1, p2, anclas[i])) == signo_in else "OUT"
+                eventos.append((round((f_ini + n) / fps, 2), ev))
+        n += 1
+        if progreso and n % 25 == 0:
+            progreso(n, fuente.total)
     if n == 0:
         raise VideoInvalido("El video no tiene fotogramas que procesar.")
-    return dict(fps=fps, frames=n, duracion_s=round(n / fps, 2), inicio_s=inicio_s, eventos=eventos)
+    return dict(fps=fps, frames=n, duracion_s=round(n / fps, 2), inicio_s=fuente.inicio_s, eventos=eventos)

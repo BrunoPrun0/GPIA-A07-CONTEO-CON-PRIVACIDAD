@@ -74,17 +74,34 @@
 <main>
   <header>
     <h1>Conteo de personas en la Portería UCN</h1>
-    <p>Detector YOLO11s entrenado con imágenes de la propia cámara + seguimiento + línea de conteo. Video del 30-11-2026, tramo de prueba 29:30–34:30.</p>
+    <p>Detector YOLO11s entrenado con imágenes de la propia cámara + seguimiento + línea de conteo. Video del 30-11-2026. Error medido en 6 tramos de prueba de 5 minutos.</p>
   </header>
 
   <div class="tiles">
-    <div class="card tile"><div class="label">Entradas (IN)</div><div class="value">3 / 3</div><div class="sub">sistema / conteo manual</div></div>
-    <div class="card tile"><div class="label">Salidas (OUT)</div><div class="value">7 / 7</div><div class="sub">sistema / conteo manual</div></div>
-    <div class="card tile"><div class="label">Cruces que coinciden uno a uno</div><div class="value">10 de 10</div><div class="sub">misma persona, mismo sentido</div></div>
-    <div class="card tile"><div class="label">Detector en validación</div><div class="value">0.865</div><div class="sub">mAP50 (modelo base: 0.808)</div></div>
+    <div class="card tile"><div class="label">Entradas (IN)</div><div class="value">26 / 25</div><div class="sub">sistema / conteo manual · error 4,0 %</div></div>
+    <div class="card tile"><div class="label">Salidas (OUT)</div><div class="value">50 / 53</div><div class="sub">sistema / conteo manual · error 5,7 %</div></div>
+    <div class="card tile"><div class="label">Cruces que coinciden uno a uno</div><div class="value">74 de 78</div><div class="sub">mismo sentido, a menos de 3 s</div></div>
+    <div class="card tile"><div class="label">Detector en validación</div><div class="value">0.869</div><div class="sub">mAP50 (modelo base: 0.811)</div></div>
   </div>
 
-  <h2>Video de prueba</h2>
+  <h2>Resultado por tramo de prueba</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Tramo</th><th class="num">Entradas sistema / manual</th><th class="num">Salidas sistema / manual</th><th class="num">Cruces encontrados</th></tr></thead>
+      <tbody>
+        <tr><td>24:30–29:30</td><td class="num">0 / 0</td><td class="num">7 / 7</td><td class="num">7 de 7</td></tr>
+        <tr><td>29:30–34:30 (video de abajo)</td><td class="num">3 / 3</td><td class="num">7 / 7</td><td class="num">10 de 10</td></tr>
+        <tr><td>39:00–44:00</td><td class="num">3 / 3</td><td class="num">5 / 6</td><td class="num">8 de 9</td></tr>
+        <tr><td>44:00–49:00</td><td class="num">4 / 4</td><td class="num">10 / 9</td><td class="num">13 de 13</td></tr>
+        <tr><td>71:00–76:00 (con un grupo grande)</td><td class="num">4 / 4</td><td class="num">18 / 20</td><td class="num">22 de 24</td></tr>
+        <tr><td>80:00–85:00</td><td class="num">12 / 11</td><td class="num">3 / 4</td><td class="num">14 de 15</td></tr>
+        <tr><td><b>Total (30 min)</b></td><td class="num"><b>26 / 25</b></td><td class="num"><b>50 / 53</b></td><td class="num"><b>74 de 78</b></td></tr>
+      </tbody>
+    </table>
+    <p class="small muted" style="margin:12px 0 0">La meta es un error menor al 5 %: se cumple en entradas (4,0 %) y no en salidas (5,7 %). Si los cruces perdidos y los contados de más no se compensan entre sí, el error es 7,7 %.</p>
+  </div>
+
+  <h2>Video de prueba: tramo 29:30–34:30</h2>
   <div class="demo">
     <div class="card" style="padding:12px">
       <video id="video" src="media/test_conteo.mp4" controls muted playsinline preload="metadata"></video>
@@ -118,8 +135,8 @@
         <tbody>
           <tr><td>Precisión</td><td class="num">0.897</td><td class="num"><b>0.986</b></td></tr>
           <tr><td>Recall</td><td class="num">0.724</td><td class="num"><b>0.805</b></td></tr>
-          <tr><td>mAP50</td><td class="num">0.808</td><td class="num"><b>0.865</b></td></tr>
-          <tr><td>mAP50-95</td><td class="num">0.624</td><td class="num"><b>0.652</b></td></tr>
+          <tr><td>mAP50</td><td class="num">0.811</td><td class="num"><b>0.869</b></td></tr>
+          <tr><td>mAP50-95</td><td class="num">0.625</td><td class="num"><b>0.653</b></td></tr>
         </tbody>
       </table>
       <p class="small muted" style="margin:12px 0 0">Precisión: de lo que detecta, cuánto es realmente una persona. Recall: de las personas que hay, cuántas encuentra.</p>
@@ -139,14 +156,14 @@
       <ul class="limites">
         <li><b>Partición por bloques de tiempo:</b> train, validación y test vienen de minutos distintos del video, para no evaluar con frames casi iguales a los de entrenamiento.</li>
         <li><b>La línea se eligió en validación</b> (minutos 10:30–19:30), comparando contra un conteo manual.</li>
-        <li><b>Test a ciegas:</b> el tramo 29:30–34:30 se contó a mano antes de ver el resultado del sistema, y el sistema se evaluó una sola vez, con la línea ya fija.</li>
+        <li><b>Test a ciegas:</b> cada uno de los 6 tramos se contó a mano antes de ver el resultado del sistema, y el sistema se evaluó una sola vez por tramo, con la línea ya fija.</li>
       </ul>
     </div>
     <div class="card">
       <ul class="limites">
-        <li><b>Muestra chica:</b> 5 minutos a mediodía y 10 cruces. Es una buena señal, no una tasa de error general.</li>
+        <li><b>Muestra chica:</b> 30 minutos y 78 cruces, de un solo día y una sola cámara. No es una tasa de error general.</li>
         <li><b>Cuenta cruces, no aforo:</b> parte de la gente entra o sale de cuadro hacia Vicerrectoría sin pasar por la línea.</li>
-        <li><b>Oclusiones:</b> el test de detección tiene solo 35 personas parcialmente tapadas por otras. Falta probar más escenas con grupos.</li>
+        <li><b>Grupos:</b> 3 de las 4 salidas que el sistema no contó ocurren con personas muy juntas. En el tramo con el grupo más grande contó 18 de 20 salidas.</li>
         <li>La evaluación final del detector en las 95 imágenes de test está pendiente.</li>
       </ul>
     </div>

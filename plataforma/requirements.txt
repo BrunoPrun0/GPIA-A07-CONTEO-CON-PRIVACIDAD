@@ -1,8 +1,13 @@
+# Versiones con las que se calibró la línea en validación y que documenta el informe.
+# Con versiones más nuevas el conteo cambia en algunos cruces (ver
+# correcciones_A07/REVISION_JIRA_INFORME_REPO_2026-12-16.md, sección 6).
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch
-ultralytics>=8.4
-supervision>=0.31
-trackers
-opencv-python
-flask>=3.1
-pytest>=8
+torch==2.14.1
+torchvision==0.29.1
+ultralytics==8.4.191
+supervision==0.31.2
+trackers==2.6.1
+opencv-python==5.0.0.93
+numpy==2.5.2
+flask==3.1.3
+pytest==9.2.0
