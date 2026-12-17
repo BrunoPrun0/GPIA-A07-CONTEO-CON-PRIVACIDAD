@@ -24,6 +24,16 @@ Las discrepancias se revisan después del conteo ciego y se documentan aquí. El
 |---|---|---|---|---|---|
 | 44:00–49:00 | 45:08–45:12 | 1 OUT (45:10.12) | 2 OUT (45:08.92 track 37; 45:11.08 track 29) | Un solo hombre cruza: camina **sobre** la línea y termina en el lado izquierdo (portón), saliendo hacia abajo. Al inicio aparece una mujer que se mueve siempre por el lado izquierdo y nunca cruza. | **Falso positivo del sistema (doble conteo).** El conteo manual es correcto. Causa probable: al caminar sobre la línea, el tracker partió a la persona en dos tracks (o intercambió su ID con el de la mujer cercana), y cada track contó un cruce. |
 
+Los cinco casos siguientes los revisó Diego en video el 17/12. Los clips se generaron con las versiones fijadas en `plataforma/requirements.txt`, no con las de la corrida oficial: el video confirma cuántas personas cruzan y cómo, y la causa en el seguimiento se deduce de las trayectorias.
+
+| Tramo | Momento | Diferencia del sistema | Revisión del video | Conclusión |
+|---|---|---|---|---|
+| 39:00–44:00 | 40:48 | Falta 1 OUT | Dos salidas casi juntas | **Omisión del sistema.** El conteo manual es correcto. Con las versiones fijadas cuenta las dos |
+| 71:00–76:00 | 73:17 | Falta 1 OUT | La persona pasa por encima del extremo superior de la línea, junto a la caseta de los guardias. Según el equipo, por ahí circulan guardias que no salen de la universidad | **Caso límite, sin acuerdo entre revisores.** Felipe la contó como salida; en la revisión, Diego vio que pasa por fuera del extremo, y la regla 1 dice que entonces no cuenta. Las trayectorias la ubican unos 5 píxeles por fuera, un margen muy chico. El conteo manual no se modifica y el caso sigue contando como error del sistema |
+| 71:00–76:00 | 75:03–75:11 | Falta 1 OUT | Salen 10 personas, en grupos de 2, 6 y 2 | **Omisión del sistema** en un grupo. El conteo manual es correcto. Con las versiones fijadas cuenta las 10 |
+| 80:00–85:00 | 82:08 | Sobra 1 IN | Entran solo dos personas | **Falso positivo del sistema.** El conteo manual es correcto. Con las versiones fijadas cuenta las dos |
+| 80:00–85:00 | 83:26 | Falta 1 OUT | Dos salidas casi pegadas | **Omisión del sistema.** El conteo manual es correcto. Causa probable: un seguimiento se corta justo al cruzar |
+
 ## 1. Contar un tramo
 
 Necesitas el video `ESC01_20261130-1200.mkv` (no está en el repo) y el entorno de Python del proyecto. En PowerShell, desde la carpeta del repo:

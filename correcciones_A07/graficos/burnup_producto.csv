@@ -1,0 +1,11 @@
+﻿hito,plan_acumulado,terminado_acumulado,alcance_vigente,pendiente,tipo
+Inicio,0,0,78,78,real
+S3,6,6,78,72,real
+S4,26,26,78,52,real
+S5,36,36,78,42,real
+S6,42,42,78,36,real
+S7,70,42,78,36,real
+S8,78,49,88,39,real
+S9 11/12,78,62,88,26,real
+S9 17/12,78,76,88,12,real
+S9 18/12,78,86,88,2,previsto

@@ -6,8 +6,16 @@ y SCRUM-37 (servicio de métricas).
 
 ## Instalar
 
+**En Windows, con doble clic:** abre `iniciar_plataforma.bat`. La primera vez crea el entorno e instala las librerías; después solo inicia la plataforma. Necesita:
+
+- [Python 3.13](https://www.python.org/downloads/) instalado;
+- internet, solo la primera vez;
+- la carpeta completa del proyecto. Si se descargó como `.zip`, hay que extraerla antes.
+
+Para instalar a mano:
+
 ```bash
-python -m venv .venv
+py -3.13 -m venv .venv
 .venv\Scripts\activate
 pip install -r plataforma/requirements.txt
 ```
@@ -16,11 +24,13 @@ Se necesitan los pesos entrenados en `models/custom_v1/weights/best.pt`, que van
 
 ## Usar
 
+En Windows, doble clic en `iniciar_plataforma.bat`: el navegador se abre solo cuando la plataforma está lista. La ventana negra debe quedar abierta mientras se usa. Para iniciarla a mano:
+
 ```bash
 python plataforma/servidor.py
 ```
 
-Luego abre http://localhost:8000. En Windows basta con `iniciar_plataforma.bat`.
+Luego abre http://localhost:8000.
 
 1. Arrastra un video (MP4, MKV, AVI o MOV) y presiona **Procesar video**.
 2. El avance se ve en pantalla. En CPU procesa unos 8 fotogramas por segundo, así que un video de 5 minutos a 25 fps tarda unos 15 minutos.
